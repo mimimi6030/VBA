@@ -96,18 +96,16 @@ Private Sub CommandButton1_Click()
 
         For i = LBound(行) To UBound(行)
 
-          .Cells(CInt(行(i)), "Q") = 要因
-          .Cells(CInt(行(i)), "S") = 対策
-          .Cells(CInt(行(i)), "V") = ステータス
+            .Cells(CInt(行(i)), "Q") = 要因
+            .Cells(CInt(行(i)), "S") = 対策
+            .Cells(CInt(行(i)), "V") = ステータス
         
-          If ステータス <> "Close" Then
-        
-            .Cells(CInt(行(i)), "W") = 期日
+            If ステータス <> "Close" Then
+                .Cells(CInt(行(i)), "W") = 期日
+            End If
 
-          End If
-
-          .Cells(CInt(行(i)), "X") = 更新日
-          .Cells(CInt(行(i)), "X").NumberFormat = "mm/dd"
+            .Cells(CInt(行(i)), "X") = 更新日
+            .Cells(CInt(行(i)), "X").NumberFormat = "mm/dd"
 
         Next i
 
@@ -187,8 +185,8 @@ Private Sub ComboBox2_Change()
         If Cells(i, "B").Value = valB And Cells(i, "C").Value = valC Then
 
             If Label8.Caption = "" Then
-             '初回だけLabel8に文字入れ
-              Label8.Caption = Cells(i, "D").Value
+                '初回だけLabel8に文字入れ
+                Label8.Caption = Cells(i, "D").Value
             
             End If
 
@@ -242,7 +240,7 @@ Private Sub ComboBox3_Change()
             
                 If Not dic.Exists(Cells(i, "F").Value) Then
 
-                  dic.Add Cells(i, "F").Value, 1
+                    dic.Add Cells(i, "F").Value, 1
 
                 End If
             
@@ -321,7 +319,7 @@ Private Sub UserForm_Initialize()
 
         今日 = DateAdd("d", -1, Date)
 
-     Else
+    Else
 
         今日 = Date
 

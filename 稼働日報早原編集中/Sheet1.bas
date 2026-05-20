@@ -74,7 +74,7 @@ Private Sub Worksheet_Change(ByVal Target As Range)
                 Target.NumberFormatLocal = "hh:mm;;;"
                 Application.EnableEvents = True
 
-          End If
+            End If
 
         End If
 

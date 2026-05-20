@@ -350,7 +350,7 @@ Private Sub ComboBox2_Change() '異常内容を取得
     Loop
 
     k = 6
-  
+
     Do While ws.Cells(k, j + 1) <> ""
         Me.ComboBox3.AddItem ws.Cells(k, j + 1)
         k = k + 1

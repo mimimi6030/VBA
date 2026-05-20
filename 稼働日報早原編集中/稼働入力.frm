@@ -311,9 +311,9 @@ Private Sub CommandButton1_Click() '入力を押した際の処理
         For delRow = lastStopRow To 4 Step -1
 
             If CLng(val(wsDst.Cells(delRow, "B").Value)) = CLng(年) _
-               And CLng(val(wsDst.Cells(delRow, "C").Value)) = CLng(月) _
-               And CLng(val(wsDst.Cells(delRow, "D").Value)) = CLng(日) _
-               And Trim(CStr(wsDst.Cells(delRow, "F").Value)) = 直 Then
+                And CLng(val(wsDst.Cells(delRow, "C").Value)) = CLng(月) _
+                And CLng(val(wsDst.Cells(delRow, "D").Value)) = CLng(日) _
+                And Trim(CStr(wsDst.Cells(delRow, "F").Value)) = 直 Then
 
                 wsDst.Rows(delRow).Delete
 

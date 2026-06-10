@@ -33,10 +33,10 @@ Sub CopyLastCommitFML()
     Set srcWs = srcWb.Worksheets(SRC_SHEET)
     
     '値を転記
-    dstWs.Range("E6").Value = srcWs.Range("E7").Value   '150
-    dstWs.Range("E7").Value = srcWs.Range("E9").Value   '11X
-    dstWs.Range("E8").Value = srcWs.Range("E9").Value   '030
-    dstWs.Range("E9").Value = srcWs.Range("E11").Value  '44X
+    dstWs.Range("G6").Value = srcWs.Range("E7").Value   '150
+    dstWs.Range("G7").Value = srcWs.Range("E9").Value   '11X
+    dstWs.Range("G8").Value = srcWs.Range("E9").Value   '030
+    dstWs.Range("G9").Value = srcWs.Range("E11").Value  '44X
     
     'コピー元ブックを閉じる
     srcWb.Close SaveChanges:=False

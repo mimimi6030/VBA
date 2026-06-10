@@ -15,9 +15,9 @@ Private Const HEADER_ROW As Long = 4         '工程名を検索する行
 
 Private Const COL_ITEM As Long = 2           'B列：項目
 Private Const COL_OUTPUT As Long = 3         'C列：出力先
-Private Const COL_POOL As Long = 4           'D列：プール数
-Private Const COL_LAST_COMMIT As Long = 5    'E列：FML最終コミット
-Private Const COL_FILTER As Long = 6         'F列：生産比率の多い方
+Private Const COL_POOL As Long = 6           'F列：プール数
+Private Const COL_LAST_COMMIT As Long = 7    'G列：FML最終コミット
+Private Const COL_FILTER As Long = 8         'H列：生産比率の多い方
 
 
 Public Sub FindLastCommitFML()
@@ -44,7 +44,7 @@ Public Sub FindLastCommitFML()
     lastItemRow = ws.Cells(ws.Rows.Count, COL_ITEM).End(xlUp).Row
 
     If lastItemRow < START_ROW Then
-        MsgBox "B6以降に項目がありません。", vbExclamation
+        MsgBox "B6以降に工程の情報がありません。", vbExclamation
         Exit Sub
     End If
 
@@ -63,7 +63,7 @@ Public Sub FindLastCommitFML()
             ws.Cells(r, COL_OUTPUT).ClearContents
 
             If lastCommit = "" Then
-                ws.Cells(r, COL_OUTPUT).Value = "最終コミット未入力"
+                ws.Cells(r, COL_OUTPUT).Value = "FML最終コミット無し"
                 GoTo ContinueNext
             End If
 
@@ -93,10 +93,10 @@ Public Sub FindLastCommitFML()
             commitCol = headerCell.Column + 1
 
             '最終コミットの行を検索
-            finalCommitRow = FindCommitRow(ws, commitCol, commitStartRow, lastCommit, filterValue)
+            finalCommitRow = FindCommitRow(ws, commitCol, commitStartRow, lastCommit)
 
             If finalCommitRow = 0 Then
-                ws.Cells(r, COL_OUTPUT).Value = "最終コミットなし"
+                ws.Cells(r, COL_OUTPUT).Value = "最終コミット無し"
                 GoTo ContinueNext
             End If
 
@@ -139,14 +139,13 @@ End Function
 
 '========================
 ' コミット列から最終コミット行を検索
-' F列に値がある場合は、左列一致行のみ対象
+' F列の値は最終コミット検索では使用しない
 '========================
 Private Function FindCommitRow( _
     ByVal ws As Worksheet, _
     ByVal commitCol As Long, _
     ByVal startRow As Long, _
-    ByVal targetCommit As String, _
-    ByVal filterValue As String) As Long
+    ByVal targetCommit As String) As Long
 
     Dim lastRow As Long
     Dim r As Long
@@ -156,17 +155,8 @@ Private Function FindCommitRow( _
     For r = startRow To lastRow
 
         If Trim(CStr(ws.Cells(r, commitCol).Value)) = targetCommit Then
-
-            If filterValue = "" Then
-                FindCommitRow = r
-                Exit Function
-            End If
-
-            If Trim(CStr(ws.Cells(r, commitCol - 1).Value)) = filterValue Then
-                FindCommitRow = r
-                Exit Function
-            End If
-
+            FindCommitRow = r
+            Exit Function
         End If
 
     Next r

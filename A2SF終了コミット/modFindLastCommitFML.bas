@@ -240,6 +240,3 @@ Private Function GetPooledCommit( _
     GetPooledCommit = "対象なし"
 
 End Function
-
-
-

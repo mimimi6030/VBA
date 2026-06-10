@@ -15,6 +15,7 @@ Private Const HEADER_ROW As Long = 4         '工程名を検索する行
 
 Private Const COL_ITEM As Long = 2           'B列：項目
 Private Const COL_OUTPUT As Long = 3         'C列：出力先
+Private Const COL_DENOMINATOR As Long = 4    'D列：台数出力の分母
 Private Const COL_POOL As Long = 6           'F列：プール数
 Private Const COL_LAST_COMMIT As Long = 7    'G列：FML最終コミット
 Private Const COL_FILTER As Long = 8         'H列：生産比率の多い方
@@ -36,6 +37,7 @@ Public Sub FindLastCommitFML()
     Dim commitCol As Long
     Dim commitStartRow As Long
     Dim finalCommitRow As Long
+    Dim pooledCommitRow As Long
     Dim outputValue As Variant
     Dim resultMsg As String
 
@@ -101,7 +103,17 @@ Public Sub FindLastCommitFML()
             End If
 
             'プール数分下のコミットを取得
-            resultMsg = GetPooledCommit(ws, commitCol, finalCommitRow, poolCount, filterValue, outputValue)
+            resultMsg = GetPooledCommit(ws, commitCol, finalCommitRow, poolCount, filterValue, outputValue, pooledCommitRow)
+
+            If resultMsg = "" Then
+                resultMsg = GetPooledCountOutput( _
+                    ws, _
+                    commitCol, _
+                    commitStartRow, _
+                    pooledCommitRow, _
+                    ws.Cells(r, COL_DENOMINATOR).Value, _
+                    outputValue)
+            End If
 
             If resultMsg = "" Then
                 ws.Cells(r, COL_OUTPUT).Value = outputValue
@@ -139,7 +151,7 @@ End Function
 
 '========================
 ' コミット列から最終コミット行を検索
-' F列の値は最終コミット検索では使用しない
+' フィルター列の値は最終コミット検索では使用しない
 '========================
 Private Function FindCommitRow( _
     ByVal ws As Worksheet, _
@@ -168,7 +180,7 @@ End Function
 
 '========================
 ' プール数分下のコミットを取得
-' F列に値がある場合は、左列一致行だけを数える
+' フィルター列に値がある場合は、左列一致行だけを数える
 '========================
 Private Function GetPooledCommit( _
     ByVal ws As Worksheet, _
@@ -176,23 +188,26 @@ Private Function GetPooledCommit( _
     ByVal finalCommitRow As Long, _
     ByVal poolCount As Long, _
     ByVal filterValue As String, _
-    ByRef outputValue As Variant) As String
+    ByRef outputValue As Variant, _
+    ByRef pooledCommitRow As Long) As String
 
     Dim lastRow As Long
     Dim r As Long
     Dim countPool As Long
     Dim targetRow As Long
 
+    pooledCommitRow = 0
     lastRow = ws.Cells(ws.Rows.Count, commitCol).End(xlUp).Row
 
     'プール数0なら最終コミットそのものを出力
     If poolCount = 0 Then
+        pooledCommitRow = finalCommitRow
         outputValue = ws.Cells(finalCommitRow, commitCol).Value
         GetPooledCommit = ""
         Exit Function
     End If
 
-    'F列が空白の場合：単純に下へプール数分移動
+    'フィルター列が空白の場合：単純に下へプール数分移動
     If filterValue = "" Then
 
         targetRow = finalCommitRow + poolCount
@@ -200,6 +215,7 @@ Private Function GetPooledCommit( _
         If targetRow > lastRow Then
             GetPooledCommit = "対象なし"
         Else
+            pooledCommitRow = targetRow
             outputValue = ws.Cells(targetRow, commitCol).Value
             GetPooledCommit = ""
         End If
@@ -208,7 +224,7 @@ Private Function GetPooledCommit( _
 
     End If
 
-    'F列に値がある場合：左列がF列値と一致する行のみ数える
+    'フィルター列に値がある場合：左列がフィルター列値と一致する行のみ数える
     countPool = 0
 
     For r = finalCommitRow + 1 To lastRow
@@ -218,6 +234,7 @@ Private Function GetPooledCommit( _
             countPool = countPool + 1
 
             If countPool = poolCount Then
+                pooledCommitRow = r
                 outputValue = ws.Cells(r, commitCol).Value
                 GetPooledCommit = ""
                 Exit Function
@@ -228,5 +245,62 @@ Private Function GetPooledCommit( _
     Next r
 
     GetPooledCommit = "対象なし"
+
+End Function
+
+
+'========================
+' プール後セルを基点に台数差を出力形式へ変換
+'========================
+Private Function GetPooledCountOutput( _
+    ByVal ws As Worksheet, _
+    ByVal commitCol As Long, _
+    ByVal dataStartRow As Long, _
+    ByVal pooledCommitRow As Long, _
+    ByVal denominatorValue As Variant, _
+    ByRef outputValue As Variant) As String
+
+    Dim aValue As Variant
+    Dim bValue As String
+    Dim cValue As Variant
+    Dim diffValue As Double
+    Dim compareRow As Long
+    Dim r As Long
+
+    If commitCol < 3 Or pooledCommitRow < dataStartRow Then
+        GetPooledCountOutput = "台数計算不正"
+        Exit Function
+    End If
+
+    aValue = ws.Cells(pooledCommitRow, commitCol - 2).Value
+    bValue = Trim(CStr(ws.Cells(pooledCommitRow, commitCol - 1).Value))
+
+    For r = pooledCommitRow - 1 To dataStartRow Step -1
+        If Trim(CStr(ws.Cells(r, commitCol - 1).Value)) <> bValue Then
+            compareRow = r
+            Exit For
+        End If
+    Next r
+
+    If compareRow = 0 Then
+        GetPooledCountOutput = "比較元なし"
+        Exit Function
+    End If
+
+    cValue = ws.Cells(compareRow, commitCol - 2).Value
+
+    If Not IsNumeric(aValue) Or Not IsNumeric(cValue) Then
+        GetPooledCountOutput = "台数計算不正"
+        Exit Function
+    End If
+
+    If Not IsNumeric(denominatorValue) Then
+        GetPooledCountOutput = "D列値不正"
+        Exit Function
+    End If
+
+    diffValue = CDbl(aValue) - CDbl(cValue)
+    outputValue = CStr(diffValue) & "/" & CStr(denominatorValue) & "台"
+    GetPooledCountOutput = ""
 
 End Function

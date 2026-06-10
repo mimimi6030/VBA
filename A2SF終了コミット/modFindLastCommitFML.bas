@@ -16,8 +16,8 @@ Private Const HEADER_ROW As Long = 4         '工程名を検索する行
 Private Const COL_ITEM As Long = 2           'B列：項目
 Private Const COL_OUTPUT As Long = 3         'C列：出力先
 Private Const COL_POOL As Long = 4           'D列：プール数
-Private Const COL_LAST_COMMIT As Long = 5    'E列：最終コミット
-Private Const COL_FILTER As Long = 6         'F列：絞り込み条件
+Private Const COL_LAST_COMMIT As Long = 5    'E列：FML最終コミット
+Private Const COL_FILTER As Long = 6         'F列：生産比率の多い方
 
 
 Public Sub FindLastCommitFML()

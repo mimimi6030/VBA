@@ -16,27 +16,41 @@ Sub CopyLastCommitFML()
     Dim wasOpened As Boolean
     
     On Error GoTo ErrHandler
+
+    '高速化のため停止
+    Application.ScreenUpdating = False              '画面更新停止
+    Application.DisplayAlerts = False               '確認メッセージ停止
+    Application.EnableEvents = False                'イベント処理停止
+    Application.Calculation = xlCalculationManual   '自動計算停止
     
     '貼り付け先：このマクロを実行しているブックのアクティブシート
     Set dstWs = ThisWorkbook.ActiveSheet
     
     'コピー元ブックを開く
-    Set srcWb = Workbooks.Open(fileName:=SRC_PATH, ReadOnly:=True)
+    Set srcWb = Workbooks.Open(fileName:=SRC_PATH, ReadOnly:=True, UpdateLinks:=3)
     wasOpened = True
     
     Set srcWs = srcWb.Worksheets(SRC_SHEET)
     
     '値を転記
-    dstWs.Range("E6").Value = srcWs.Range("E7").Value
-    dstWs.Range("E7").Value = srcWs.Range("E9").Value
-    dstWs.Range("E8").Value = srcWs.Range("E9").Value
-    dstWs.Range("E9").Value = srcWs.Range("E11").Value
+    dstWs.Range("E6").Value = srcWs.Range("E7").Value   '150
+    dstWs.Range("E7").Value = srcWs.Range("E9").Value   '11X
+    dstWs.Range("E8").Value = srcWs.Range("E9").Value   '030
+    dstWs.Range("E9").Value = srcWs.Range("E11").Value  '44X
     
     'コピー元ブックを閉じる
     srcWb.Close SaveChanges:=False
+    wasOpened = False
     
     MsgBox "転記が完了しました。", vbInformation
     
+ExitHandler:
+    '高速化解除
+    Application.ScreenUpdating = True                   '画面更新解除
+    Application.DisplayAlerts = True                    '確認メッセージ解除
+    Application.EnableEvents = True                     'イベント処理解除
+    Application.Calculation = xlCalculationAutomatic    '自動計算解除
+
     Exit Sub
 
 ErrHandler:
@@ -48,8 +62,6 @@ ErrHandler:
     
     MsgBox "転記中にエラーが発生しました。" & vbCrLf & _
            "内容：" & Err.Description, vbExclamation
+    Resume ExitHandler
 
 End Sub
-
-
-

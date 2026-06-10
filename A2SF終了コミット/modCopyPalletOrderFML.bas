@@ -35,13 +35,16 @@ Public Sub CopyPalletOrderFML()
 
     On Error GoTo ErrHandler
 
+    'コピー元ファイル名
     fileNames = Array("150.xlsx", "11X.xlsx", "030.xlsx", "44X.xlsx")
 
     Set wsDest = ActiveWorkbook.ActiveSheet
 
-    Application.ScreenUpdating = False
-    Application.DisplayAlerts = False
-    Application.EnableEvents = False
+    '高速化のため停止
+    Application.ScreenUpdating = False              '画面更新停止
+    Application.DisplayAlerts = False               '確認メッセージ停止
+    Application.EnableEvents = False                'イベント処理停止
+    Application.Calculation = xlCalculationManual   '自動計算停止
 
     For i = LBound(fileNames) To UBound(fileNames)
         Call CopyFromSourceFile(wsDest, CStr(fileNames(i)))
@@ -50,9 +53,11 @@ Public Sub CopyPalletOrderFML()
     msg = "取込が完了しました。"
 
 ExitHandler:
-    Application.ScreenUpdating = True
-    Application.DisplayAlerts = True
-    Application.EnableEvents = True
+    '高速化解除
+    Application.ScreenUpdating = True                   '画面更新解除
+    Application.DisplayAlerts = True                    '確認メッセージ解除
+    Application.EnableEvents = True                     'イベント処理解除
+    Application.Calculation = xlCalculationAutomatic    '自動計算解除
 
     If Err.Number = 0 Then
         MsgBox msg, vbInformation

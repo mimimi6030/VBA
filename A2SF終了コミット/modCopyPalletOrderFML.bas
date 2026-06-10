@@ -197,8 +197,3 @@ Private Sub ClearPasteArea(ByVal ws As Worksheet, _
              ws.Cells(clearLastRow, startCol + 1)).ClearContents
 
 End Sub
-
-
-
-
-
